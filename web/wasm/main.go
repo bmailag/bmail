@@ -104,6 +104,7 @@ func main() {
 	vpCrypto.Set("pgpGenerateKey", jsFunc(pgpGenerateKey))
 	vpCrypto.Set("pgpEncryptMessage", jsFunc(pgpEncryptMessageJS))
 	vpCrypto.Set("pgpDecryptMessage", jsFunc(pgpDecryptMessageJS))
+	vpCrypto.Set("pgpDecryptMessageBytes", jsFunc(pgpDecryptMessageBytesJS))
 	vpCrypto.Set("pgpSignMessage", jsFunc(pgpSignMessageJS))
 	vpCrypto.Set("pgpVerifySignature", jsFunc(pgpVerifySignatureJS))
 	vpCrypto.Set("pgpGetFingerprint", jsFunc(pgpGetFingerprintJS))

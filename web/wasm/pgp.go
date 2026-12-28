@@ -62,8 +62,32 @@ func pgpEncryptMessageJS(args []js.Value) (interface{}, error) {
 // Args: armoredPrivateKey, armoredMessage, [passphrase]
 // Returns: decrypted plaintext string
 func pgpDecryptMessageJS(args []js.Value) (interface{}, error) {
+	decrypted, err := pgpDecryptArgs("pgpDecryptMessage", args)
+	if err != nil {
+		return nil, err
+	}
+	return string(decrypted), nil
+}
+
+// pgpDecryptMessageBytesJS decrypts a PGP message like pgpDecryptMessage,
+// but returns the plaintext bytes as base64. A decrypted MIME entity may
+// hold 8-bit text in any charset, or binary parts, which a JS string made
+// from UTF-8 would damage (BMA-99).
+// Args: armoredPrivateKey, armoredMessage, [passphrase]
+// Returns: base64 of the decrypted bytes
+func pgpDecryptMessageBytesJS(args []js.Value) (interface{}, error) {
+	decrypted, err := pgpDecryptArgs("pgpDecryptMessageBytes", args)
+	if err != nil {
+		return nil, err
+	}
+	return b64(decrypted), nil
+}
+
+// pgpDecryptArgs decrypts with the arguments of pgpDecryptMessage and
+// pgpDecryptMessageBytes.
+func pgpDecryptArgs(name string, args []js.Value) ([]byte, error) {
 	if len(args) < 2 {
-		return nil, fmt.Errorf("pgpDecryptMessage requires 2 args: armoredPrivateKey, armoredMessage [, passphrase]")
+		return nil, fmt.Errorf("%s requires 2 args: armoredPrivateKey, armoredMessage [, passphrase]", name)
 	}
 
 	privKey := args[0].String()
@@ -75,18 +99,10 @@ func pgpDecryptMessageJS(args []js.Value) (interface{}, error) {
 		passphrase = args[2].String()
 	}
 
-	var decrypted []byte
-	var err error
 	if passphrase != "" {
-		decrypted, err = crypto.PGPDecryptMessageWithPassphrase(privKey, passphrase, message)
-	} else {
-		decrypted, err = crypto.PGPDecryptMessage(privKey, message)
+		return crypto.PGPDecryptMessageWithPassphrase(privKey, passphrase, message)
 	}
-	if err != nil {
-		return nil, err
-	}
-
-	return string(decrypted), nil
+	return crypto.PGPDecryptMessage(privKey, message)
 }
 
 // pgpSignMessageJS creates a PGP signature.
